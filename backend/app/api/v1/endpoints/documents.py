@@ -19,6 +19,7 @@ from app.schemas.document import (
     DocumentUploadResponse,
     ErrorResponse,
 )
+from app.schemas.transaction import StatementTransactionsResponse
 
 router = APIRouter()
 
@@ -73,6 +74,21 @@ def get_document(
     """Retrieve metadata of a single imported document."""
     service = _build_service(settings)
     return DocumentDetail(**service.get_document(document_id))
+
+
+@router.get(
+    "/{document_id}/transactions",
+    response_model=StatementTransactionsResponse,
+    status_code=status.HTTP_200_OK,
+    responses={404: {"model": ErrorResponse}},
+)
+def get_document_transactions(
+    document_id: str,
+    settings: Settings = Depends(get_settings),
+) -> StatementTransactionsResponse:
+    """Return structured transactions parsed from an imported bank statement."""
+    service = _build_service(settings)
+    return StatementTransactionsResponse(**service.get_transactions(document_id))
 
 
 @router.delete(

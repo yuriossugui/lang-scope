@@ -1,12 +1,11 @@
-FROM node:20-alpine
+FROM node:20-slim
 
 WORKDIR /app
 
-COPY embeddings-service/package.json ./
-RUN npm install
+COPY embeddings-service/package*.json ./
+RUN npm ci
 
-COPY embeddings-service ./embeddings-service
-WORKDIR /app/embeddings-service
+COPY embeddings-service ./
 
 EXPOSE 8001
 

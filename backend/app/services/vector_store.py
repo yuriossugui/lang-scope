@@ -87,6 +87,26 @@ class VectorStore:
             logger.exception("Vector store query failed")
             raise VectorStoreError(str(exc))
 
+    def get_document_chunks(self, document_id: str) -> List[dict]:
+        """Retrieve all stored chunks and metadata for a document."""
+        try:
+            result = self.collection.get(
+                where={"document_id": document_id},
+                include=["documents", "metadatas"],
+            )
+            documents = result.get("documents") or []
+            metadatas = result.get("metadatas") or []
+            return [
+                {
+                    "content": documents[i] if i < len(documents) else "",
+                    "metadata": metadatas[i] if i < len(metadatas) else {},
+                }
+                for i in range(len(documents))
+            ]
+        except Exception as exc:
+            logger.exception("Failed to read chunks from vector store")
+            raise VectorStoreError(str(exc))
+
     def delete_document(self, document_id: str) -> int:
         """Remove every chunk/vector belonging to a document. Returns count deleted."""
         try:

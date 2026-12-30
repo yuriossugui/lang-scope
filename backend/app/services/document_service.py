@@ -178,6 +178,17 @@ class DocumentService:
             },
         }
 
+    def get_transactions(self, document_id: str) -> Dict[str, Any]:
+        """Return parsed statement transactions for a document."""
+        from app.services.statement_parser import parse_statement_chunks
+
+        document = self.get_document(document_id)
+        chunks = self.vector_store.get_document_chunks(document_id)
+        return {
+            **document,
+            "transactions": parse_statement_chunks(chunks),
+        }
+
     def delete_document(self, document_id: str) -> Dict[str, Any]:
         registry = self._load_registry()
         if document_id not in registry:
